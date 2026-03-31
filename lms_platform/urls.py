@@ -1,0 +1,25 @@
+from django.contrib import admin
+from django.urls import path, include
+from django.conf import settings
+from django.conf.urls.static import static
+from rest_framework.routers import DefaultRouter
+from materials.views import CourseViewSet
+from materials.views import LessonListCreateView, LessonRetrieveUpdateDestroyView
+from users.views import UserViewSet
+from django.shortcuts import redirect
+
+
+router = DefaultRouter()
+router.register(r'courses', CourseViewSet)
+router.register(r'users', UserViewSet)
+
+urlpatterns = [
+    path('admin/', admin.site.urls),
+    path('api/', include(router.urls)),
+    path('', lambda request: redirect('admin/')),
+    path('api/lessons/', LessonListCreateView.as_view(), name='lesson-list-create'),
+    path('api/lessons/<int:pk>/', LessonRetrieveUpdateDestroyView.as_view(), name='lesson-detail'),
+]
+
+if settings.DEBUG:
+    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
